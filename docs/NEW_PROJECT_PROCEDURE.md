@@ -225,7 +225,8 @@ cd clients; npm run lint; npm run typecheck; npm run test
 | 9 | `LoginPage` 가 로그인 후 `/items` 로 고정 이동 | **반영됨**: `/` (첫 화면)로 이동 |
 | 10 | 템플릿의 화면 문구 · 메시지가 Item 기준이라 거의 다 바꿨다 | **반영됨** (#1): `-NoSample` 이면 Item 문구가 없다 |
 | 11 | (§13) `notBlank` 로 바꾸자 빈 제목 오류가 한국어 화면에서 영어("The Title field is required.") — DataAnnotations 기본 메시지를 그대로 썼다 | **반영됨** (0.1.0-local.5): `ValidationErrors.AddDataAnnotations` 가 `[Required]` · `[StringLength]` · `[MinLength]` · `[Range]` · `[EnumDataType]` … 를 현재 문화권 메시지(`neo.validation.value_*`, 필드 이름 없이)로 바꾼다. 직접 준 `ErrorMessage` 는 그대로 |
-| 12 | (§13) `update-neo.ps1` 이 TS 패키지 설정(`clients/packages/*-api/orval.config.ts`)은 갱신하지 않아 `headers: true` 를 손으로 넣었다 | 후보: 업데이트 스크립트가 알려 주거나, 생성 패키지 설정을 템플릿과 비교해 안내 |
+| 12 | (§13) `update-neo.ps1` 이 TS 패키지 설정(`clients/packages/*-api/orval.config.ts`)은 갱신하지 않아 `headers: true` 를 손으로 넣었다 | **반영됨** (0.1.0-local.6): `update-neo.ps1` 이 새 템플릿으로 같은 서비스를 임시로 만들어 TS 설정(orval · fetcher · vite · tsconfig …)을 비교하고 다른 파일을 알려 준다 (템플릿 것은 `artifacts/neo-update/`). `-UpdateClientConfig` 면 바꾸고 클라이언트를 다시 생성 |
+| 13 | (#12 를 고치다) `update-neo.ps1` 을 돌릴 때마다 `Directory.Packages.props` 의 한글 주석이 깨졌다 — Windows PowerShell 5.1 의 `Get-Content` 가 BOM 없는 UTF-8 을 cp949 로 읽고 UTF-8 로 다시 썼다. 이 저장소의 첫 커밋에도 깨진 채 들어갔다 | **반영됨** (0.1.0-local.6): UTF-8 로 읽는다. 이 저장소의 파일은 템플릿에서 복원. `test-consumer.ps1` 이 update-neo 를 다시 돌려 한글이 남는지 확인 |
 
 ## 13. 프레임워크 새 기능으로 바꾸기 (0.1.0-local.1 → local.5)
 

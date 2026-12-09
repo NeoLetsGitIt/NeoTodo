@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "neo.codegen": {
-      "version": "0.1.0-local.5",
+      "version": "0.1.0-local.6",
       "commands": [
         "neo-codegen"
       ],
