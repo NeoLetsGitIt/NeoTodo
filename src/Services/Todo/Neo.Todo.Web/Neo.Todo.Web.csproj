@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <Description>Todo 웹: REST API + 회원 (쿠키·JWT)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Neo.Todo.Infrastructure\Neo.Todo.Infrastructure.csproj" />
+    <!-- 공급자별 마이그레이션 (런타임에 MigrationsAssembly 이름으로 로드) -->
+    <ProjectReference Include="..\Neo.Todo.Migrations.SqlServer\Neo.Todo.Migrations.SqlServer.csproj" />
+    <ProjectReference Include="..\Neo.Todo.Migrations.MariaDb\Neo.Todo.Migrations.MariaDb.csproj" />
+    <ProjectReference Include="..\Neo.Todo.Migrations.PostgreSql\Neo.Todo.Migrations.PostgreSql.csproj" />
+    <ProjectReference Include="..\Neo.Todo.Migrations.MySql\Neo.Todo.Migrations.MySql.csproj" />
+    <PackageReference Include="Neo.Web" />
+    <PackageReference Include="Neo.Observability" />
+  </ItemGroup>
+
+</Project>

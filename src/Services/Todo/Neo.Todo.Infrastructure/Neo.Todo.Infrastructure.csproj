@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Todo 인프라: DbContext(+회원), DB 공급자 선택, 외부 서비스(Redis/RabbitMQ/SMTP) 연결</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Neo.Todo.Application\Neo.Todo.Application.csproj" />
+    <PackageReference Include="Neo.Identity" />
+    <PackageReference Include="Neo.Data.SqlServer" />
+    <PackageReference Include="Neo.Data.MariaDB" />
+    <PackageReference Include="Neo.Data.PostgreSql" />
+    <PackageReference Include="Neo.Data.MySql" />
+    <PackageReference Include="Neo.Data.InMemory" />
+    <PackageReference Include="Neo.Infrastructure.Redis" />
+    <PackageReference Include="Neo.Infrastructure.RabbitMQ" />
+    <PackageReference Include="Neo.Infrastructure.Smtp" />
+  </ItemGroup>
+
+</Project>

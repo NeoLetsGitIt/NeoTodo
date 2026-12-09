@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Todo 서비스의 엔티티 정의 (Neo.net docs/ENTITY_CODEGEN.md). 이 파일을 고친 뒤:
+    ./scripts/add-migration.ps1 -Service Todo -Name <이름>   (코드 생성 + 4개 엔진 EF 마이그레이션)
+  생성: Contracts(Dto · 요청 · 경로) · Application(서비스 · 저장소 인터페이스) · Infrastructure(EF 엔티티 · 구성 · 저장소) · Web(Minimal API).
+-->
+<Model xmlns="urn:neo:entity:1">
+  <Domain name="Todo" errorPrefix="TD" description="할일 관리">
+
+    <Enum name="TodoPriority" type="uint8" description="우선순위">
+      <Value name="Low" value="0" description="낮음" />
+      <Value name="Normal" value="1" description="보통" />
+      <Value name="High" value="2" description="높음" />
+    </Enum>
+
+    <Entity id="1" name="TodoList" plural="TodoLists" description="할일 목록 (예: 업무, 장보기)">
+      <Field id="1" name="list_id"      type="int32" key="true" identity="true" />
+      <Field id="2" name="name"         type="string(50)" notBlank="true" />
+      <Field id="3" name="created_time" type="datetime(0)" default="now" api="read" />
+      <Field id="4" name="row_version"  type="rowversion" description="동시성 토큰 — API 는 ETag / If-Match" />
+      <!-- 로그인한 사람마다 따로: 생성 저장소가 현재 사용자로 채우고 거른다 (요청 · 응답에는 없다) -->
+      <Field id="6" name="owner_id"     type="string(450)" owner="true" description="만든 사람 (회원 ID)" />
+
+      <!-- 이름은 사람마다 겹치지 않게 (소유자로 시작하므로 소유자 인덱스도 겸한다) -->
+      <Unique name="UX_TodoList_owner_id_name" fields="owner_id,name" />
+
+      <Procedures>
+        <Crud ops="Get,List,Insert,Update,Delete" />
+        <List search="name" sort="name" />
+      </Procedures>
+
+      <Api mode="crud" route="lists" read="authenticated" write="authenticated" />
+    </Entity>
+
+    <Entity id="2" name="TodoItem" plural="TodoItems" description="할일">
+      <Field id="1" name="item_id"      type="int32" key="true" identity="true" />
+      <Field id="2" name="list_id"      type="int32" description="속한 목록" />
+      <Field id="3" name="title"        type="string(200)" notBlank="true" />
+      <Field id="4" name="notes"        type="string(max)" nullable="true" />
+      <Field id="5" name="due_date"     type="date" nullable="true" description="마감일" />
+      <Field id="6" name="priority"     type="enum:TodoPriority" />
+      <Field id="7" name="is_done"      type="bool" />
+      <Field id="8" name="created_time" type="datetime(0)" default="now" api="read" />
+      <Field id="9" name="row_version"  type="rowversion" description="동시성 토큰 — API 는 ETag / If-Match" />
+      <Field id="10" name="owner_id"    type="string(450)" owner="true" description="만든 사람 (회원 ID) — 남의 목록에 붙이면 409" />
+
+      <!-- 목록을 지우면 그 목록의 할일도 함께 지운다 -->
+      <Reference name="FK_TodoItem_TodoList" fields="list_id" entity="TodoList" onDelete="cascade" />
+      <Index name="IX_TodoItem_list_id_is_done" fields="list_id,is_done" />
+
+      <Procedures>
+        <Crud ops="Get,List,Insert,Update,Delete" />
+        <!-- 화면: 한 목록의 할일을 완료 여부로 거른다 (?listId=&isDone=). 안 한 일 → 마감일 → 우선순위 높은 순 → 최근 추가 순.
+             마감일 없는 할일은 PostgreSQL 에서 뒤로, SQL Server · MySQL · SQLite 에서 앞으로 간다 (엔진의 NULL 정렬) -->
+        <List search="title" filter="list_id,is_done" sort="is_done,due_date,priority desc,created_time desc" />
+      </Procedures>
+
+      <Api mode="crud" route="items" read="authenticated" write="authenticated" />
+    </Entity>
+
+  </Domain>
+</Model>

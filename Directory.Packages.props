@@ -1,0 +1,54 @@
+<Project>
+  <!--
+    餓λ쵐釉????텕筌왖 甕곌쑴???온??(Central Package Management). ???텕筌왖 甕곌쑴??? ?????뵬?癒?퐣筌??類λ립??
+
+    Neo.net ?袁⑥쟿?袁⑹뜖??甕곌쑴?????????  ./scripts/update-neo.ps1 -Version 1.3.0
+      (NeoVersion, TS ???텕筌왖 甕곌쑴?? build/ ?⑤벏????쇱젟????ｍ뜞 揶쏄퉮???뺣뼄)
+  -->
+  <PropertyGroup>
+    <!-- Neo.net ?袁⑥쟿?袁⑹뜖??(NuGet Neo.* ?? npm @neoletsgitit/* ??揶쏆늿? 甕곌쑴???곗쨮 獄쏄퀬猷??뺣뼄) -->
+    <NeoVersion>0.1.0-local.5</NeoVersion>
+    <!-- ???텕筌왖??獄쏆룆??GitHub 鈺곌퀣彛?(nuget.config, clients/.npmrc ?? 揶쏆늿釉????뺣뼄) -->
+    <NeoPackageOwner>neoletsgitit</NeoPackageOwner>
+  </PropertyGroup>
+
+  <!-- ?袁⑥쟿?袁⑹뜖??? ?怨뺣뮉 ?紐? ???텕筌왖 甕곌쑴??(Neo.net ???關??? 揶쏆늿? ???뵬. update-neo.ps1 ??揶쏄퉮?? -->
+  <Import Project="build/Neo.Packages.props" />
+
+  <ItemGroup Label="Neo.net">
+    <PackageVersion Include="Neo.App" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Blazor" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Business" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Config" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Config.Contracts" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Config.Web" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Core" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.EntityFramework" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.Files" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.Files.Azure" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.Files.S3" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.InMemory" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.MariaDB" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.MySql" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.PostgreSql" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.SqlServer" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Identity" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Identity.Blazor" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Identity.Contracts" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Infrastructure" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Infrastructure.RabbitMQ" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Infrastructure.Redis" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Infrastructure.Smtp" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Network" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Observability" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Security" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Testing" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Utilities" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Web" Version="$(NeoVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="?????關???袁⑹뒠">
+    <!-- ??뺥돩??쇰퓠???怨뺤쨮 ?怨뺣뮉 ???텕筌왖????由???곕떽???뺣뼄 -->
+  </ItemGroup>
+</Project>

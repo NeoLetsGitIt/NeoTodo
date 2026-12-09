@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": 1,
+      "name": "TodoList",
+      "table": "TodoList",
+      "fields": [
+        {
+          "id": 1,
+          "name": "list_id",
+          "type": "int32"
+        },
+        {
+          "id": 2,
+          "name": "name",
+          "type": "string(50)"
+        },
+        {
+          "id": 3,
+          "name": "created_time",
+          "type": "datetime(0)"
+        },
+        {
+          "id": 4,
+          "name": "row_version",
+          "type": "rowversion"
+        },
+        {
+          "id": 6,
+          "name": "owner_id",
+          "type": "string(450)"
+        }
+      ],
+      "retiredFieldIds": [
+        5
+      ]
+    },
+    {
+      "id": 2,
+      "name": "TodoItem",
+      "table": "TodoItem",
+      "fields": [
+        {
+          "id": 1,
+          "name": "item_id",
+          "type": "int32"
+        },
+        {
+          "id": 2,
+          "name": "list_id",
+          "type": "int32"
+        },
+        {
+          "id": 3,
+          "name": "title",
+          "type": "string(200)"
+        },
+        {
+          "id": 4,
+          "name": "notes",
+          "type": "string(max)"
+        },
+        {
+          "id": 5,
+          "name": "due_date",
+          "type": "date"
+        },
+        {
+          "id": 6,
+          "name": "priority",
+          "type": "enum:TodoPriority"
+        },
+        {
+          "id": 7,
+          "name": "is_done",
+          "type": "bool"
+        },
+        {
+          "id": 8,
+          "name": "created_time",
+          "type": "datetime(0)"
+        },
+        {
+          "id": 9,
+          "name": "row_version",
+          "type": "rowversion"
+        },
+        {
+          "id": 10,
+          "name": "owner_id",
+          "type": "string(450)"
+        }
+      ],
+      "retiredFieldIds": []
+    }
+  ],
+  "retiredEntityIds": []
+}

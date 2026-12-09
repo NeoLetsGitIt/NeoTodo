@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Todo 애플리케이션 계층: 유스케이스, 검증</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Neo.Todo.Domain\Neo.Todo.Domain.csproj" />
+    <ProjectReference Include="..\Neo.Todo.Contracts\Neo.Todo.Contracts.csproj" />
+    <PackageReference Include="Neo.Business" />
+    <PackageReference Include="Neo.Infrastructure" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\*.json" LogicalName="Neo.Localization.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+</Project>
