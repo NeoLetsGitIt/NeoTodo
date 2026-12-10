@@ -37,7 +37,6 @@
   "app.todo.save": "저장",
   "app.todo.delete": "삭제",
   "app.todo.delete_confirm": "'{0}' 을(를) 삭제할까요?",
-  "app.todo.conflict": "다른 곳에서 먼저 바뀌었습니다. 최신 내용을 불러왔으니 다시 시도하세요.",
   "app.dialog.cancel": "취소",
   "app.dialog.notice": "알림"
 }

@@ -26,7 +26,8 @@
 
       <Procedures>
         <Crud ops="Get,List,Insert,Update,Delete" />
-        <List search="name" sort="name" />
+        <!-- options: 드롭다운용 GET /api/todo/lists/options → [{ listId, name }] -->
+        <List search="name" sort="name" options="name" />
       </Procedures>
 
       <Api mode="crud" route="lists" read="authenticated" write="authenticated" />
@@ -50,9 +51,9 @@
 
       <Procedures>
         <Crud ops="Get,List,Insert,Update,Delete" />
-        <!-- 화면: 한 목록의 할일을 완료 여부로 거른다 (?listId=&isDone=). 안 한 일 → 마감일 → 우선순위 높은 순 → 최근 추가 순.
-             마감일 없는 할일은 PostgreSQL 에서 뒤로, SQL Server · MySQL · SQLite 에서 앞으로 간다 (엔진의 NULL 정렬) -->
-        <List search="title" filter="list_id,is_done" sort="is_done,due_date,priority desc,created_time desc" />
+        <!-- 화면: 한 목록의 할일을 완료 여부로 거른다 (?listId=&isDone=). 없는(남의) 목록이면 빈 목록 대신 404 (exists).
+             안 한 일 → 마감일 (없는 할일은 모든 엔진에서 뒤로) → 우선순위 높은 순 → 최근 추가 순 -->
+        <List search="title" filter="list_id:exists,is_done" sort="is_done,due_date nulls last,priority desc,created_time desc" />
       </Procedures>
 
       <Api mode="crud" route="items" read="authenticated" write="authenticated" />

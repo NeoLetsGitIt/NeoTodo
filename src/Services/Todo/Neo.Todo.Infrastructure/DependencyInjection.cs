@@ -2,19 +2,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Neo.Data;
 using Neo.Data.EntityFramework;
-using Neo.Data.InMemory;
-using Neo.Data.MariaDB;
-using Neo.Data.MySql;
-using Neo.Data.PostgreSql;
-using Neo.Data.SqlServer;
 using Neo.Identity;
 using Neo.Infrastructure;
 using Neo.Infrastructure.RabbitMQ;
 using Neo.Infrastructure.Redis;
 using Neo.Infrastructure.Smtp;
 using Neo.Todo.Application;
-using Neo.Todo.Contracts;
-using Neo.Core.Paging;
 using Neo.Todo.Infrastructure.Persistence;
 
 namespace Neo.Todo.Infrastructure;
@@ -27,35 +20,18 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddTodoInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        // DB 공급자 선택 (Neo.Data.Providers): 마이그레이션은 공급자마다 Neo.Todo.Migrations.<엔진> 어셈블리
         var db = configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>() ?? new DatabaseOptions();
-        services.AddSingleton(db);
-
-        switch (db.Provider)
-        {
-            case DbProvider.SqlServer:
-                services.AddNeoSqlServer<TodoDbContext>(Require(db), b => b.MigrationsAssembly(MigrationAssemblies.SqlServer));
-                break;
-            case DbProvider.MariaDb:
-                services.AddNeoMariaDb<TodoDbContext>(Require(db), db.ServerVersion ?? "10.11", b => b.MigrationsAssembly(MigrationAssemblies.MariaDb));
-                break;
-            case DbProvider.PostgreSql:
-                services.AddNeoPostgreSql<TodoDbContext>(Require(db), b => b.MigrationsAssembly(MigrationAssemblies.PostgreSql));
-                break;
-            case DbProvider.MySql:
-                services.AddNeoMySql<TodoDbContext>(Require(db), db.ServerVersion ?? "8.4", b => b.MigrationsAssembly(MigrationAssemblies.MySql));
-                break;
-            case DbProvider.SqliteMemory:
-                services.AddNeoSqliteMemory<TodoDbContext>(db.DatabaseName);
-                break;
-            default:
-                throw new NotSupportedException($"회원 기능(EF Core) 때문에 {db.Provider} 공급자는 지원하지 않습니다.");
-        }
+        services.AddNeoDatabase<TodoDbContext>(db, MigrationAssemblies.ByConvention("Neo.Todo.Migrations"));
 
         services.AddNeoIdentity<NeoUser, TodoDbContext>(configuration);
 
         // model/Todo 에서 생성한 EF 저장소 — 위의 TodoDbContext 를 쓴다 (생성한 엔티티 구성은 DbContext 가 이 어셈블리에서 찾는다).
         // 테이블은 EF 마이그레이션 (Neo.Todo.Migrations.*) 이 만든다.
         services.AddTodoGeneratedInfrastructure();
+
+        // 가입하면 그 회원의 첫 목록("할일")을 만든다 — 소유자 엔티티라 앱 시작 시드로는 넣을 수 없다
+        services.AddScoped<INeoUserCreatedHandler, CreateDefaultTodoList>();
 
         var handlers = typeof(Application.DependencyInjection).Assembly;
         services.AddNeoInfrastructure(handlerAssemblies: handlers);
@@ -72,25 +48,11 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>DB 생성/마이그레이션, 역할, 첫 목록(Seed)을 준비한다.</summary>
+    /// <summary>DB 생성/마이그레이션과 역할을 준비한다 (회원별 첫 목록은 가입 훅 <see cref="CreateDefaultTodoList"/>).</summary>
     public static async Task InitializeTodoAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         var db = services.GetRequiredService<DatabaseOptions>();
         await services.InitializeNeoDatabaseAsync<TodoDbContext>(db.InitializeMode, cancellationToken);
         await services.EnsureRolesAsync("Admin");
-
-        if (!db.Seed) return;
-
-        await using var scope = services.CreateAsyncScope();
-        var lists = scope.ServiceProvider.GetRequiredService<ITodoListRepository>();
-        var existing = await lists.ListAsync(null, new PageRequest(1, 1), cancellationToken: cancellationToken);
-        if (existing.IsSuccess && existing.Value.TotalCount > 0) return;
-
-        await lists.InsertAsync(new SaveTodoListRequest { Name = "할일" }, cancellationToken: cancellationToken);
     }
-
-    private static string Require(DatabaseOptions db)
-        => string.IsNullOrWhiteSpace(db.ConnectionString)
-            ? throw new InvalidOperationException($"{DatabaseOptions.SectionName}:ConnectionString 이 필요합니다 ({db.Provider}).")
-            : db.ConnectionString;
 }

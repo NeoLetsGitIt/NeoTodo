@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Neo.Todo.Domain\Neo.Todo.Domain.csproj" />
     <ProjectReference Include="..\Neo.Todo.Contracts\Neo.Todo.Contracts.csproj" />
     <PackageReference Include="Neo.Business" />
     <PackageReference Include="Neo.Infrastructure" />

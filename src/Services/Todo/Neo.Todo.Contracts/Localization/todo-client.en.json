@@ -37,7 +37,6 @@
   "app.todo.save": "Save",
   "app.todo.delete": "Delete",
   "app.todo.delete_confirm": "Delete '{0}'?",
-  "app.todo.conflict": "Someone else changed this. The latest data has been loaded; try again.",
   "app.dialog.cancel": "Cancel",
   "app.dialog.notice": "Notice"
 }

@@ -28,6 +28,12 @@ public static class TodoListApi
             .WithName("GetTodoLists").RequireAuthorization()
             .Produces<PagedResult<TodoListDto>>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        // 드롭다운: 키와 표시 필드만, 페이지 없이 (최대 500건 — 넘으면 400)
+        group.MapGet("options", async (ITodoListService service, HttpContext http, CancellationToken ct)
+            => NeoResults.From(await service.ListOptionsAsync(ct), http))
+            .WithName("GetTodoListOptions").RequireAuthorization()
+            .Produces<IReadOnlyList<TodoListOption>>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized);
+
         group.MapGet("{listId:int}", async (int listId, ITodoListService service, HttpContext http, CancellationToken ct)
             => NeoResults.From(await service.GetAsync(listId, ct), http, x => x.RowVersion))
             .WithName("GetTodoList").RequireAuthorization()

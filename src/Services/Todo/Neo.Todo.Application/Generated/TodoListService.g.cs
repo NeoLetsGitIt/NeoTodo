@@ -5,6 +5,7 @@
 #nullable enable
 
 using Neo.Todo.Contracts;
+using Neo.Core.Localization;
 using Neo.Core.Paging;
 using Neo.Core.Results;
 
@@ -14,6 +15,8 @@ namespace Neo.Todo.Application;
 public interface ITodoListService
 {
     Task<Result<PagedResult<TodoListDto>>> ListAsync(string? search, PageRequest page, CancellationToken cancellationToken = default);
+
+    Task<Result<IReadOnlyList<TodoListOption>>> ListOptionsAsync(CancellationToken cancellationToken = default);
 
     Task<Result<TodoListDto>> GetAsync(int listId, CancellationToken cancellationToken = default);
 
@@ -29,6 +32,15 @@ internal sealed partial class TodoListService(ITodoListRepository repository) : 
 {
     public Task<Result<PagedResult<TodoListDto>>> ListAsync(string? search, PageRequest page, CancellationToken cancellationToken = default)
         => repository.ListAsync(search, page, cancellationToken: cancellationToken);
+
+    public async Task<Result<IReadOnlyList<TodoListOption>>> ListOptionsAsync(CancellationToken cancellationToken = default)
+    {
+        var page = await repository.ListAsync(null, new PageRequest(1, PageRequest.MaxSize), cancellationToken: cancellationToken).ConfigureAwait(false);
+        if (!page.IsSuccess) return Result.Failure<IReadOnlyList<TodoListOption>>(page.Error);
+        if (page.Value.TotalCount > page.Value.Size)
+            return Result.Failure<IReadOnlyList<TodoListOption>>(Error.Validation(NeoText.Get("neo.error.too_many_options", page.Value.Size)));
+        return Result.Success<IReadOnlyList<TodoListOption>>([.. page.Value.Items.Select(x => new TodoListOption(x.ListId, x.Name))]);
+    }
 
     public Task<Result<TodoListDto>> GetAsync(int listId, CancellationToken cancellationToken = default)
         => repository.GetAsync(listId, cancellationToken: cancellationToken);

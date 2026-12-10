@@ -6,6 +6,7 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Neo.Core.Abstractions;
 using Neo.Todo.Application;
 
 namespace Neo.Todo.Infrastructure;
@@ -17,6 +18,7 @@ internal static class TodoGeneratedServiceCollectionExtensions
     {
         services.TryAddScoped<ITodoListRepository, TodoListRepository>();
         services.TryAddScoped<ITodoItemRepository, TodoItemRepository>();
+        services.TryAddScoped<IOwnerScope, OwnerScope>();
         return services;
     }
 }

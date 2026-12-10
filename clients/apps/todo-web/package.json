@@ -11,11 +11,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@neo/client": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-client-0.1.0-local.6.tgz",
+    "@neo/client": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-client-0.1.0-local.7.tgz",
     "@neo/todo-api": "*",
-    "@neo/i18n": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-i18n-0.1.0-local.6.tgz",
-    "@neo/react": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-react-0.1.0-local.6.tgz",
-    "@neo/ui": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-ui-0.1.0-local.6.tgz",
+    "@neo/i18n": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-i18n-0.1.0-local.7.tgz",
+    "@neo/react": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-react-0.1.0-local.7.tgz",
+    "@neo/ui": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-ui-0.1.0-local.7.tgz",
     "@tanstack/react-query": "^5.108.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",

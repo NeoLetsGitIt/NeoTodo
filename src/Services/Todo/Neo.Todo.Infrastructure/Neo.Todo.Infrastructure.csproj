@@ -7,11 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Neo.Todo.Application\Neo.Todo.Application.csproj" />
     <PackageReference Include="Neo.Identity" />
-    <PackageReference Include="Neo.Data.SqlServer" />
-    <PackageReference Include="Neo.Data.MariaDB" />
-    <PackageReference Include="Neo.Data.PostgreSql" />
-    <PackageReference Include="Neo.Data.MySql" />
-    <PackageReference Include="Neo.Data.InMemory" />
+    <PackageReference Include="Neo.Data.Providers" />
     <PackageReference Include="Neo.Infrastructure.Redis" />
     <PackageReference Include="Neo.Infrastructure.RabbitMQ" />
     <PackageReference Include="Neo.Infrastructure.Smtp" />

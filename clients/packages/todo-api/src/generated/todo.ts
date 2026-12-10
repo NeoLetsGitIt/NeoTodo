@@ -176,6 +176,11 @@ export interface TodoListDtoPagedResult {
   readonly hasNext: boolean;
 }
 
+export interface TodoListOption {
+  listId: number;
+  name: string;
+}
+
 export interface UserDto {
   id: string;
   email: string;
@@ -2149,6 +2154,100 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getCreateTodoListMutationOptions(options), queryClient);
     }
+
+export const getGetTodoListOptionsUrl = () => {
+
+
+
+
+  return `/api/todo/lists/options`
+}
+
+export const getTodoListOptions = async ( options?: Parameters<typeof todoFetch>[1]): Promise<TodoListOption[]> => {
+
+  return todoFetch<TodoListOption[]>(getGetTodoListOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTodoListOptionsQueryKey = () => {
+    return [
+    `/api/todo/lists/options`
+    ] as const;
+    }
+
+
+export const getGetTodoListOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getTodoListOptions>>, TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData>>, request?: SecondParameter<typeof todoFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTodoListOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTodoListOptions>>> = ({ signal }) => getTodoListOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTodoListOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getTodoListOptions>>>
+export type GetTodoListOptionsQueryError = ErrorType<HttpValidationProblemDetails | ProblemDetails>
+
+
+export function useGetTodoListOptions<TData = Awaited<ReturnType<typeof getTodoListOptions>>, TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodoListOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getTodoListOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTodoListOptions<TData = Awaited<ReturnType<typeof getTodoListOptions>>, TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodoListOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getTodoListOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTodoListOptions<TData = Awaited<ReturnType<typeof getTodoListOptions>>, TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData>>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTodoListOptions<TData = Awaited<ReturnType<typeof getTodoListOptions>>, TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodoListOptions>>, TError, TData>>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTodoListOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetTodoListUrl = (listId: number,) => {
 

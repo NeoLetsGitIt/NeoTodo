@@ -7,7 +7,7 @@
   -->
   <PropertyGroup>
     <!-- Neo.net 프레임워크 (NuGet Neo.* 와 npm @neoletsgitit/* 는 같은 버전으로 배포된다) -->
-    <NeoVersion>0.1.0-local.6</NeoVersion>
+    <NeoVersion>0.1.0-local.7</NeoVersion>
     <!-- 패키지를 받는 GitHub 조직 (nuget.config, clients/.npmrc 와 같아야 한다) -->
     <NeoPackageOwner>neoletsgitit</NeoPackageOwner>
   </PropertyGroup>
@@ -32,6 +32,7 @@
     <PackageVersion Include="Neo.Data.MariaDB" Version="$(NeoVersion)" />
     <PackageVersion Include="Neo.Data.MySql" Version="$(NeoVersion)" />
     <PackageVersion Include="Neo.Data.PostgreSql" Version="$(NeoVersion)" />
+    <PackageVersion Include="Neo.Data.Providers" Version="$(NeoVersion)" />
     <PackageVersion Include="Neo.Data.SqlServer" Version="$(NeoVersion)" />
     <PackageVersion Include="Neo.Identity" Version="$(NeoVersion)" />
     <PackageVersion Include="Neo.Identity.Blazor" Version="$(NeoVersion)" />

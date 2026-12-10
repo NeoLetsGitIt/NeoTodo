@@ -106,15 +106,40 @@ public class TodoApiTests : IClassFixture<TodoFactory>
         await CreateItemAsync(client, list.ListId, "finished", today, done: true);
         await CreateItemAsync(client, other.ListId, "elsewhere");
 
-        // <List filter="list_id,is_done"> → ?listId=&isDone=. 마감일 없는 할일은 SQLite 에서 앞에 온다 (NULL 정렬, PostgreSQL 은 뒤)
+        // <List filter="list_id:exists,is_done" sort="…due_date nulls last…"> → ?listId=&isDone=. 마감일 없는 할일은 모든 엔진에서 뒤
         var all = await client.GetFromJsonAsync<PagedResult<TodoItemDto>>($"/{TodoRoutes.TodoItems}?listId={list.ListId}");
-        Assert.Equal(["no due", "soon", "later", "finished"], all!.Items.Select(i => i.Title));
+        Assert.Equal(["soon", "later", "no due", "finished"], all!.Items.Select(i => i.Title));
 
         var open = await client.GetFromJsonAsync<PagedResult<TodoItemDto>>($"/{TodoRoutes.TodoItems}?listId={list.ListId}&isDone=false");
         Assert.Equal(3, open!.TotalCount);
 
         var everything = await client.GetFromJsonAsync<PagedResult<TodoItemDto>>("/" + TodoRoutes.TodoItems);
         Assert.Equal(5, everything!.TotalCount);   // 거르지 않으면 내 할일 전부
+
+        // 없는 목록으로 거르면 빈 목록이 아니라 404 (exists)
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/{TodoRoutes.TodoItems}?listId=999999")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Signing_up_creates_a_default_list()   // 가입 훅 CreateDefaultTodoList
+    {
+        var client = await LoggedInClientAsync();
+
+        var lists = await client.GetFromJsonAsync<PagedResult<TodoListDto>>("/" + TodoRoutes.TodoLists);
+        Assert.Equal(["할일"], lists!.Items.Select(l => l.Name));
+    }
+
+    [Fact]
+    public async Task List_options_return_keys_and_names_for_the_dropdown()   // <List options="name">
+    {
+        var client = await LoggedInClientAsync();
+        var work = await CreateListAsync(client, "업무");
+        var other = await LoggedInClientAsync();
+        await CreateListAsync(other, "남의 목록");
+
+        var options = (await client.GetFromJsonAsync<List<TodoListOption>>($"/{TodoRoutes.TodoLists}/options"))!;
+        Assert.Equal(["업무", "할일"], options.Select(o => o.Name));   // 이름순, 내 목록만
+        Assert.Contains(options, o => o.ListId == work.ListId);
     }
 
     [Fact]
@@ -151,8 +176,8 @@ public class TodoApiTests : IClassFixture<TodoFactory>
 
         var bobLists = await bob.GetFromJsonAsync<PagedResult<TodoListDto>>("/" + TodoRoutes.TodoLists);
         Assert.DoesNotContain(bobLists!.Items, l => l.ListId == list.ListId);
-        var bobItems = await bob.GetFromJsonAsync<PagedResult<TodoItemDto>>($"/{TodoRoutes.TodoItems}?listId={list.ListId}");
-        Assert.Equal(0, bobItems!.TotalCount);
+        // 남의 목록으로 거르기도 없는 목록과 같다 (404)
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync($"/{TodoRoutes.TodoItems}?listId={list.ListId}")).StatusCode);
 
         // 남의 행은 없는 행과 같다 (404), 남의 목록에 할일을 붙이면 409
         Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync("/" + TodoRoutes.TodoItem(item.ItemId))).StatusCode);

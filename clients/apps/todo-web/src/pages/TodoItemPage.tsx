@@ -1,4 +1,4 @@
-import { ifMatch, isVersionMismatch } from "@neo/client";
+import { ifMatch } from "@neo/client";
 import { useNeoI18n, useServerErrors } from "@neo/react";
 import { Alert, Field, Loading, Select, TextArea, TextInput } from "@neo/react/web";
 import {
@@ -7,7 +7,7 @@ import {
   type TodoPriority,
   updateTodoItem,
   useGetTodoItem,
-  useGetTodoLists,
+  useGetTodoListOptions,
 } from "@neo/todo-api";
 import { Button } from "@neo/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -22,16 +22,13 @@ export function TodoItemPage() {
   const queryClient = useQueryClient();
   const itemId = Number(useParams().itemId);
   const item = useGetTodoItem(itemId);
-  const lists = useGetTodoLists({ size: 100 });
+  // 드롭다운: <List options="name"> → GET /api/todo/lists/options (키 · 이름만, 페이지 없이)
+  const lists = useGetTodoListOptions();
   const [form, setForm] = useState<SaveTodoItemRequest | null>(null);
   const errors = useServerErrors({
     fallback: t("app.common.api_error"),
-    intercept: (e) => {
-      if (!isVersionMismatch(e)) return false;
-      void item.refetch(); // 최신 값과 행 버전을 다시 받아 폼을 채운다
-      errors.show(t("app.todo.conflict"));
-      return true;
-    },
+    // 412: 최신 값과 행 버전을 다시 받아 폼을 채우고 "다른 곳에서 먼저 바뀌었습니다" 를 보인다
+    onVersionMismatch: () => void item.refetch(),
   });
 
   useEffect(() => {
@@ -52,7 +49,7 @@ export function TodoItemPage() {
     await queryClient.invalidateQueries({ predicate: isTodoQuery });
     navigate(`/lists/${listId}`);
   };
-  // If-Match = 조회한 행 버전. 그 사이 다른 곳에서 바뀌었으면 412 → 위의 intercept
+  // If-Match = 조회한 행 버전. 그 사이 다른 곳에서 바뀌었으면 412 → 위의 onVersionMismatch
   const save = useMutation({
     mutationFn: (data: SaveTodoItemRequest) =>
       updateTodoItem(itemId, data, { "If-Match": ifMatch(item.data?.rowVersion ?? 0) }),
@@ -126,7 +123,7 @@ export function TodoItemPage() {
             </Field>
             <Field label={t("app.todo.lists")} error={errors.field("listId")}>
               <Select value={form.listId} onChange={(e) => set("listId", Number(e.target.value))}>
-                {lists.data?.items.map((l) => (
+                {lists.data?.map((l) => (
                   <option key={l.listId} value={l.listId}>
                     {l.name}
                   </option>

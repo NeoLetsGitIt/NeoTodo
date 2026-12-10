@@ -227,6 +227,21 @@ cd clients; npm run lint; npm run typecheck; npm run test
 | 11 | (§13) `notBlank` 로 바꾸자 빈 제목 오류가 한국어 화면에서 영어("The Title field is required.") — DataAnnotations 기본 메시지를 그대로 썼다 | **반영됨** (0.1.0-local.5): `ValidationErrors.AddDataAnnotations` 가 `[Required]` · `[StringLength]` · `[MinLength]` · `[Range]` · `[EnumDataType]` … 를 현재 문화권 메시지(`neo.validation.value_*`, 필드 이름 없이)로 바꾼다. 직접 준 `ErrorMessage` 는 그대로 |
 | 12 | (§13) `update-neo.ps1` 이 TS 패키지 설정(`clients/packages/*-api/orval.config.ts`)은 갱신하지 않아 `headers: true` 를 손으로 넣었다 | **반영됨** (0.1.0-local.6): `update-neo.ps1` 이 새 템플릿으로 같은 서비스를 임시로 만들어 TS 설정(orval · fetcher · vite · tsconfig …)을 비교하고 다른 파일을 알려 준다 (템플릿 것은 `artifacts/neo-update/`). `-UpdateClientConfig` 면 바꾸고 클라이언트를 다시 생성 |
 | 13 | (#12 를 고치다) `update-neo.ps1` 을 돌릴 때마다 `Directory.Packages.props` 의 한글 주석이 깨졌다 — Windows PowerShell 5.1 의 `Get-Content` 가 BOM 없는 UTF-8 을 cp949 로 읽고 UTF-8 로 다시 썼다. 이 저장소의 첫 커밋에도 깨진 채 들어갔다 | **반영됨** (0.1.0-local.6): UTF-8 로 읽는다. 이 저장소의 파일은 템플릿에서 복원. `test-consumer.ps1` 이 update-neo 를 다시 돌려 한글이 남는지 확인 |
+| 14 | (§13) 마이그레이션이 기존 행의 `owner_id` 를 빈 문자열로 채워 아무에게도 안 보였다 — 손으로 UPDATE | **반영됨** (0.1.0-local.7): `add-migration.ps1` 이 알려 주고, `-OwnerDefault <회원 ID>` 면 엔진마다 `UPDATE` 를 마이그레이션에 넣는다 |
+| 15 | (§13) 생성 정렬이 엔진의 NULL 정렬을 따라 마감일 없는 할일의 자리가 엔진마다 달랐다 | **반영됨**: `sort="due_date nulls last"` (`nulls first` 도) — 4개 엔진 · EF 가 같은 순서 |
+| 16 | (§13) 없는 · 남의 목록으로 할일을 거르면 404 대신 빈 목록 | **반영됨**: `filter="list_id:exists"` — 부모가 없으면 404 |
+| 17 | 거르기가 같은 값뿐 — IS NULL · 범위 · 여러 값은 손코드 | **반영됨**: 연산 `null` (`?dueDateIsNull=true`) · `range` (`?dueDateFrom=&dueDateTo=`) · `in` (`?priority=1&priority=2`) |
+| 18 | 목록 이동 드롭다운에 `useGetTodoLists({ size: 100 })` — 100개를 넘으면 잘린다 | **반영됨**: `<List options="name">` → `GET /lists/options` (키 · 이름, 최대 500건, 넘으면 400) · `useGetTodoListOptions` |
+| 19 | 412 를 화면마다 `intercept` 로 가로채 다시 받고 문구를 보였다 (앱 메시지 `app.todo.conflict`) | **반영됨**: `useServerErrors({ onVersionMismatch })` — 기본 문구 `neo.ui.version_reloaded` |
+| 20 | 첫 목록 "할일" 시드가 소유자 저장소에서 `Unauthorized` (앱 시작 때는 로그인한 사람이 없다) | **반영됨**: 가입 훅 `INeoUserCreatedHandler` (새 회원의 범위 안에서 불린다), 범위 바꾸기 `IOwnerScope.As(회원 ID)` |
+| 21 | 관리자가 모든 사용자의 데이터를 볼 길이 없다 (생성 저장소는 언제나 로그인 사용자로 거름) | **반영됨**: `using (owners.All()) { … }` 안에서 생성 서비스를 부른다 (권한 검사는 손코드 엔드포인트) |
+| 22 | 소유자 필드는 EF 모드만 — SP 서비스는 쓸 수 없었다 | **반영됨**: SP 에 소유자 파라미터 · 조건, 남의 부모 409 (4개 엔진) |
+| 23 | `If-Match` 를 빼먹은 클라이언트는 그냥 덮어쓴다 | **반영됨**: `<Api ifMatch="required">` → 없으면 428 |
+| 24 | 손코드 CHECK 제약 위반이 500 | **반영됨**: 400 `check` (SP · EF 모두) |
+| 25 | 복합 PK 엔티티는 API 를 만들지 않았다 | **반영됨**: `/{a}/{b}` 라우트 · 키 인자 여럿 |
+| 26 | 서비스마다 DB 공급자 switch (`DependencyInjection.cs` 30줄 + `MigrationAssemblies.cs`) | **반영됨**: `AddNeoDatabase<TodoDbContext>(db, MigrationAssemblies.ByConvention("Neo.Todo.Migrations"))` (패키지 `Neo.Data.Providers`) |
+| 27 | 빈 `Neo.Todo.Domain` 프로젝트 (생성 엔티티는 Infrastructure 에 있다) | **반영됨**: `-NoSample` 이면 Domain 을 만들지 않는다 |
+| 28 | 로컬 배포본이라 `clients/**/package.json` 의 tgz 경로 버전을 손으로 바꿨다 | **반영됨**: `update-neo.ps1` 이 `file:…/neoletsgitit-<패키지>-<버전>.tgz` 도 새 버전으로 (파일이 없으면 알려 준다) |
 
 ## 13. 프레임워크 새 기능으로 바꾸기 (0.1.0-local.1 → local.5)
 
@@ -262,3 +277,31 @@ cd clients; npm run generate -w @neo/todo-api
 - 생성 정렬은 엔진의 NULL 정렬을 따른다: 마감일 없는 할일이 PostgreSQL 에서는 뒤, SQL Server · MySQL · SQLite(테스트)에서는 앞. 손코드 때는 `DueDate == null` 로 언제나 뒤였다
 - 없는 목록의 할일 조회는 손코드 때 404 였지만 이제 빈 목록 (거르기일 뿐이므로)
 - 테스트: 7개 (사용자 분리 테스트 추가, 목록 조회는 `?listId=&isDone=` 로)
+
+## 14. 0.1.0-local.7 로 바꾸기 (§12 의 14~28)
+
+```powershell
+./scripts/update-neo.ps1 -Version 0.1.0-local.7    # 한 번 더 돌린다 — 처음 돌 때 스크립트 자신이 새 판으로 바뀌고, 둘째에 tgz 경로까지 바꾼다
+# 모델 · 손코드 수정 (아래). 테이블은 그대로라 마이그레이션 없음
+$env:NEO_UPDATE_OPENAPI = '1'; dotnet test tests/Services/Neo.Todo.Tests; Remove-Item Env:NEO_UPDATE_OPENAPI
+cd clients; npm run generate -w @neo/todo-api
+```
+
+**모델**:
+
+| 바꾼 것 | 효과 |
+|---|---|
+| TodoList `<List … options="name">` | `GET /api/todo/lists/options` → `[{ listId, name }]` |
+| TodoItem `filter="list_id:exists,is_done"` | 없는 · 남의 목록으로 거르면 404 |
+| TodoItem `sort="is_done,due_date nulls last,…"` | 마감일 없는 할일이 모든 엔진에서 뒤 (손코드 때와 같게) |
+
+**서버 손코드**:
+- `Infrastructure/DependencyInjection.cs`: 공급자 switch · `Require` → `AddNeoDatabase`, `MigrationAssemblies.cs` 삭제, csproj 의 `Neo.Data.SqlServer` … 5개 → `Neo.Data.Providers` (`Directory.Packages.props` 에도 추가)
+- 시드 삭제 → 가입 훅 `Infrastructure/CreateDefaultTodoList.cs` (`AddScoped<INeoUserCreatedHandler, CreateDefaultTodoList>()`) — 가입하면 그 회원의 "할일" 목록. `appsettings.json` 의 `Seed` 는 이제 쓰지 않는다
+- 빈 `Neo.Todo.Domain` 프로젝트 삭제 (솔루션 · Application 참조)
+
+**화면**:
+- 할일 화면: 목록 드롭다운 `useGetTodoLists({ size: 100 })` → `useGetTodoListOptions()`
+- 두 화면의 412 `intercept` → `onVersionMismatch: () => …refetch()`, 앱 메시지 `app.todo.conflict` 삭제 (프레임워크 문구)
+
+**테스트**: 9개 — 가입하면 기본 목록, options (이름순 · 내 목록만), 없는 · 남의 목록 거르기 404, 정렬 `["soon", "later", "no due", "finished"]`

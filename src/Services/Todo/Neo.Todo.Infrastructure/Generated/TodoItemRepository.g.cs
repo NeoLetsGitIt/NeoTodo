@@ -17,25 +17,27 @@ namespace Neo.Todo.Infrastructure;
 
 /// <summary>
 /// TodoItem EF 저장소. 쓰기는 바로 저장한다 (SaveChanges) — 프로시저 저장소와 같은 동작.
-/// 소유자 필드 owner_id: 추가할 때 로그인 사용자 ID 를 넣고, 조회 · 수정 · 삭제는 그 사용자의 행만 다룬다 (남의 행은 없는 행과 같게 404).
+/// 소유자 필드 owner_id: 지금 범위(IOwnerScope — 기본은 로그인 사용자)의 행만 다룬다 (남의 행은 없는 행과 같게 404). 추가하면 범위의 사용자 ID 가 들어간다.
 /// </summary>
-internal sealed partial class TodoItemRepository(DbContext db, ICurrentUser user) : ITodoItemRepository
+internal sealed partial class TodoItemRepository(DbContext db, IOwnerScope owners) : ITodoItemRepository
 {
     private DbSet<TodoItemEntity> Rows => db.Set<TodoItemEntity>();
 
     public async Task<Result<TodoItemDto>> GetAsync(int itemId, DbTransaction? transaction = null, CancellationToken cancellationToken = default)
     {
-        if (user.UserId is not { } currentUserId) return Result.Failure<TodoItemDto>(Error.Unauthorized());
+        var dataOwner = owners.Current;
+        if (dataOwner.IsAnonymous) return Result.Failure<TodoItemDto>(Error.Unauthorized());
         await db.UseTransactionAsync(transaction, cancellationToken).ConfigureAwait(false);
-        var row = await Rows.AsNoTracking().FirstOrDefaultAsync(x => x.ItemId == itemId && x.OwnerId == currentUserId, cancellationToken).ConfigureAwait(false);
+        var row = await Owned(Rows.AsNoTracking(), dataOwner).FirstOrDefaultAsync(x => x.ItemId == itemId, cancellationToken).ConfigureAwait(false);
         return row is null ? Result.Failure<TodoItemDto>(EfStore.NotFound("TodoItem", itemId)) : Result.Success(Map(row));
     }
 
     public async Task<Result<PagedResult<TodoItemDto>>> ListAsync(string? search, int? listId, bool? isDone, PageRequest page, DbTransaction? transaction = null, CancellationToken cancellationToken = default)
     {
-        if (user.UserId is not { } currentUserId) return Result.Failure<PagedResult<TodoItemDto>>(Error.Unauthorized());
+        var dataOwner = owners.Current;
+        if (dataOwner.IsAnonymous) return Result.Failure<PagedResult<TodoItemDto>>(Error.Unauthorized());
         await db.UseTransactionAsync(transaction, cancellationToken).ConfigureAwait(false);
-        var query = Rows.AsNoTracking().Where(x => x.OwnerId == currentUserId);
+        var query = Owned(Rows.AsNoTracking(), dataOwner);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLower();
@@ -44,15 +46,16 @@ internal sealed partial class TodoItemRepository(DbContext db, ICurrentUser user
         if (listId is not null) query = query.Where(x => x.ListId == listId);
         if (isDone is not null) query = query.Where(x => x.IsDone == isDone);
         var total = await query.CountAsync(cancellationToken).ConfigureAwait(false);
-        var rows = await query.OrderBy(x => x.IsDone).ThenBy(x => x.DueDate).ThenByDescending(x => x.Priority).ThenByDescending(x => x.CreatedTime).ThenBy(x => x.ItemId).Skip(page.Skip).Take(page.Size).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var rows = await query.OrderBy(x => x.IsDone).ThenBy(x => x.DueDate == null).ThenBy(x => x.DueDate).ThenByDescending(x => x.Priority).ThenByDescending(x => x.CreatedTime).ThenBy(x => x.ItemId).Skip(page.Skip).Take(page.Size).ToListAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success(new PagedResult<TodoItemDto>(rows.ConvertAll(Map), page.Page, page.Size, total));
     }
 
     public async Task<Result<TodoItemDto>> InsertAsync(SaveTodoItemRequest request, DbTransaction? transaction = null, CancellationToken cancellationToken = default)
     {
-        if (user.UserId is not { } currentUserId) return Result.Failure<TodoItemDto>(Error.Unauthorized());
+        var dataOwner = owners.Current;
+        if (dataOwner.UserId is not { } currentUserId) return Result.Failure<TodoItemDto>(Error.Unauthorized());
         await db.UseTransactionAsync(transaction, cancellationToken).ConfigureAwait(false);
-        if (!await db.Set<TodoListEntity>().AnyAsync(p => p.ListId == request.ListId && p.OwnerId == currentUserId, cancellationToken).ConfigureAwait(false))
+        if (!dataOwner.All && !await db.Set<TodoListEntity>().AnyAsync(p => p.ListId == request.ListId && p.OwnerId == dataOwner.UserId, cancellationToken).ConfigureAwait(false))
             return Result.Failure<TodoItemDto>(EfStore.ReferenceViolation());   // FK_TodoItem_TodoList: 남의 TodoList
         var row = new TodoItemEntity
         {
@@ -74,12 +77,13 @@ internal sealed partial class TodoItemRepository(DbContext db, ICurrentUser user
 
     public async Task<Result<TodoItemDto>> UpdateAsync(int itemId, SaveTodoItemRequest request, long? rowVersion = null, DbTransaction? transaction = null, CancellationToken cancellationToken = default)
     {
-        if (user.UserId is not { } currentUserId) return Result.Failure<TodoItemDto>(Error.Unauthorized());
+        var dataOwner = owners.Current;
+        if (dataOwner.IsAnonymous) return Result.Failure<TodoItemDto>(Error.Unauthorized());
         await db.UseTransactionAsync(transaction, cancellationToken).ConfigureAwait(false);
-        var row = await Rows.FirstOrDefaultAsync(x => x.ItemId == itemId && x.OwnerId == currentUserId, cancellationToken).ConfigureAwait(false);
+        var row = await Owned(Rows, dataOwner).FirstOrDefaultAsync(x => x.ItemId == itemId, cancellationToken).ConfigureAwait(false);
         if (row is null) return Result.Failure<TodoItemDto>(EfStore.NotFound("TodoItem", itemId));
         if (rowVersion is not null && row.RowVersion != rowVersion) return Result.Failure<TodoItemDto>(Error.VersionMismatch());
-        if (!await db.Set<TodoListEntity>().AnyAsync(p => p.ListId == request.ListId && p.OwnerId == currentUserId, cancellationToken).ConfigureAwait(false))
+        if (!dataOwner.All && !await db.Set<TodoListEntity>().AnyAsync(p => p.ListId == request.ListId && p.OwnerId == dataOwner.UserId, cancellationToken).ConfigureAwait(false))
             return Result.Failure<TodoItemDto>(EfStore.ReferenceViolation());   // FK_TodoItem_TodoList: 남의 TodoList
         row.ListId = request.ListId;
         row.Title = request.Title;
@@ -95,13 +99,22 @@ internal sealed partial class TodoItemRepository(DbContext db, ICurrentUser user
 
     public async Task<Result> DeleteAsync(int itemId, long? rowVersion = null, DbTransaction? transaction = null, CancellationToken cancellationToken = default)
     {
-        if (user.UserId is not { } currentUserId) return Result.Failure(Error.Unauthorized());
+        var dataOwner = owners.Current;
+        if (dataOwner.IsAnonymous) return Result.Failure(Error.Unauthorized());
         await db.UseTransactionAsync(transaction, cancellationToken).ConfigureAwait(false);
-        var row = await Rows.FirstOrDefaultAsync(x => x.ItemId == itemId && x.OwnerId == currentUserId, cancellationToken).ConfigureAwait(false);
+        var row = await Owned(Rows, dataOwner).FirstOrDefaultAsync(x => x.ItemId == itemId, cancellationToken).ConfigureAwait(false);
         if (row is null) return Result.Failure(EfStore.NotFound("TodoItem", itemId));
         if (rowVersion is not null && row.RowVersion != rowVersion) return Result.Failure(Error.VersionMismatch());
         Rows.Remove(row);
         return await db.TrySaveChangesAsync(cancellationToken).ConfigureAwait(false) is { } error ? Result.Failure(error) : Result.Success();
+    }
+
+    /// <summary>지금 범위의 행만 (모든 사용자 범위면 거르지 않는다).</summary>
+    private static IQueryable<TodoItemEntity> Owned(IQueryable<TodoItemEntity> rows, DataOwner owner)
+    {
+        if (owner.All) return rows;
+        var userId = owner.UserId;
+        return rows.Where(x => x.OwnerId == userId);
     }
 
     internal static TodoItemDto Map(TodoItemEntity x) => new(

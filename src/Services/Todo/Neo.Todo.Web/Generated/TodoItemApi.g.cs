@@ -26,7 +26,7 @@ public static class TodoItemApi
         group.MapGet("", async (string? q, int? listId, bool? isDone, int? page, int? size, ITodoItemService service, HttpContext http, CancellationToken ct)
             => NeoResults.From(await service.ListAsync(q, listId, isDone, new PageRequest(page ?? 1, size ?? 20), ct), http))
             .WithName("GetTodoItems").RequireAuthorization()
-            .Produces<PagedResult<TodoItemDto>>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized);
+            .Produces<PagedResult<TodoItemDto>>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status401Unauthorized);
 
         group.MapGet("{itemId:int}", async (int itemId, ITodoItemService service, HttpContext http, CancellationToken ct)
             => NeoResults.From(await service.GetAsync(itemId, ct), http, x => x.RowVersion))

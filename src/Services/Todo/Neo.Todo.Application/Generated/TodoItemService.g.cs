@@ -25,10 +25,14 @@ public interface ITodoItemService
 }
 
 /// <summary>훅(partial 메서드)은 손코드 partial 클래스에서 구현한다. 구현하지 않으면 컴파일러가 호출을 지운다.</summary>
-internal sealed partial class TodoItemService(ITodoItemRepository repository) : ITodoItemService
+internal sealed partial class TodoItemService(ITodoItemRepository repository, ITodoListRepository todoListRepository) : ITodoItemService
 {
-    public Task<Result<PagedResult<TodoItemDto>>> ListAsync(string? search, int? listId, bool? isDone, PageRequest page, CancellationToken cancellationToken = default)
-        => repository.ListAsync(search, listId, isDone, page, cancellationToken: cancellationToken);
+    public async Task<Result<PagedResult<TodoItemDto>>> ListAsync(string? search, int? listId, bool? isDone, PageRequest page, CancellationToken cancellationToken = default)
+    {
+        if (listId is not null && await todoListRepository.GetAsync(listId.Value, cancellationToken: cancellationToken).ConfigureAwait(false) is { IsSuccess: false } missingTodoList)
+            return Result.Failure<PagedResult<TodoItemDto>>(missingTodoList.Error);
+        return await repository.ListAsync(search, listId, isDone, page, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
 
     public Task<Result<TodoItemDto>> GetAsync(int itemId, CancellationToken cancellationToken = default)
         => repository.GetAsync(itemId, cancellationToken: cancellationToken);

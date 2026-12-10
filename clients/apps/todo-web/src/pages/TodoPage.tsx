@@ -1,4 +1,4 @@
-import { ifMatch, isVersionMismatch } from "@neo/client";
+import { ifMatch } from "@neo/client";
 import { useNeoI18n, useServerErrors } from "@neo/react";
 import { Alert, Loading, Select, TextInput } from "@neo/react/web";
 import {
@@ -111,7 +111,7 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useSearchParams();
   const filter = (search.get("filter") as Filter | null) ?? "all";
-  // 생성 목록 API 의 거르기 (<List filter="list_id,is_done">) — GET /api/todo/items?listId=&isDone=
+  // 생성 목록 API 의 거르기 (<List filter="list_id:exists,is_done">) — GET /api/todo/items?listId=&isDone=
   const items = useGetTodoItems({ listId: list.listId, isDone: doneParam[filter], size: 100 });
 
   const [title, setTitle] = useState("");
@@ -119,12 +119,8 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
   const [priority, setPriority] = useState<TodoPriority>(TodoPriority.Normal);
   const errors = useServerErrors({
     fallback: t("app.common.api_error"),
-    intercept: (e) => {
-      if (!isVersionMismatch(e)) return false;
-      void queryClient.invalidateQueries({ predicate: isTodoQuery });
-      errors.show(t("app.todo.conflict"));
-      return true;
-    },
+    // 412: 목록을 다시 받고 "다른 곳에서 먼저 바뀌었습니다" 를 보인다
+    onVersionMismatch: () => void queryClient.invalidateQueries({ predicate: isTodoQuery }),
   });
   const refresh = () => queryClient.invalidateQueries({ predicate: isTodoQuery });
 
