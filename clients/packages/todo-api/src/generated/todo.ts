@@ -25,6 +25,10 @@ import type {
 
 import { todoFetch } from '../fetcher';
 import type { ErrorType } from '../fetcher';
+export interface ChangeDisplayNameRequest {
+  displayName: string;
+}
+
 export interface ChangePasswordRequest {
   /** @nullable */
   currentPassword?: string | null;
@@ -43,6 +47,39 @@ export interface EmailRequest {
 export interface ExternalProviderDto {
   name: string;
   displayName: string;
+}
+
+export interface ExternalTokenRequest {
+  provider: string;
+  idToken: string;
+  /** @nullable */
+  nonce?: string | null;
+  /** @nullable */
+  displayName?: string | null;
+  /** @nullable */
+  twoFactorCode?: string | null;
+  /** @nullable */
+  recoveryCode?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
+}
+
+export interface GuestLoginRequest {
+  deviceId: string;
+  deviceSecret: string;
+  /** @nullable */
+  deviceName?: string | null;
+  /** @nullable */
+  displayName?: string | null;
+}
+
+export interface GuestUpgradeRequest {
+  email: string;
+  password: string;
+  /** @nullable */
+  displayName?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
 }
 
 export type HttpValidationProblemDetailsErrors = {[key: string]: string[]};
@@ -70,6 +107,8 @@ export interface LoginRequest {
   twoFactorCode?: string | null;
   /** @nullable */
   recoveryCode?: string | null;
+  /** @nullable */
+  deviceName?: string | null;
 }
 
 export interface ProblemDetails {
@@ -88,6 +127,10 @@ export interface ProblemDetails {
 
 export interface RecoveryCodesDto {
   codes: string[];
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string;
 }
 
 export interface RegisterRequest {
@@ -188,12 +231,17 @@ export interface UserDto {
   displayName?: string | null;
   roles: string[];
   emailConfirmed: boolean;
+  isGuest: boolean;
 }
 
 export interface TokenResponse {
   accessToken: string;
   expiresAtUtc: string;
   user: UserDto;
+  /** @nullable */
+  refreshToken?: string | null;
+  /** @nullable */
+  refreshExpiresAtUtc?: string | null;
 }
 
 export interface TwoFactorCodeRequest {
@@ -416,6 +464,278 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getIssueTokenMutationOptions(options), queryClient);
+    }
+
+export const getRefreshTokenUrl = () => {
+
+
+
+
+  return `/api/account/token/refresh`
+}
+
+export const refreshToken = async (refreshTokenRequest: RefreshTokenRequest, options?: Parameters<typeof todoFetch>[1]): Promise<TokenResponse> => {
+
+  return todoFetch<TokenResponse>(getRefreshTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(refreshTokenRequest)
+  }
+);}
+
+
+
+
+
+export const getRefreshTokenMutationKey = () => ['refreshToken'] as const;
+
+export const getRefreshTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,RefreshTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,RefreshTokenMutationVariables, TContext> => {
+
+const mutationKey = getRefreshTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshToken>>, RefreshTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  refreshToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshTokenMutationResult = NonNullable<Awaited<ReturnType<typeof refreshToken>>>
+    export type RefreshTokenMutationBody = RefreshTokenRequest
+    export type RefreshTokenMutationError = ErrorType<ProblemDetails>
+    export type RefreshTokenMutationVariables = {data: RefreshTokenRequest}
+
+    export const useRefreshToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,RefreshTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof refreshToken>>,
+        TError,
+        RefreshTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefreshTokenMutationOptions(options), queryClient);
+    }
+
+export const getRevokeTokenUrl = () => {
+
+
+
+
+  return `/api/account/token/revoke`
+}
+
+export const revokeToken = async (refreshTokenRequest: RefreshTokenRequest, options?: Parameters<typeof todoFetch>[1]): Promise<void> => {
+
+  return todoFetch<void>(getRevokeTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(refreshTokenRequest)
+  }
+);}
+
+
+
+
+
+export const getRevokeTokenMutationKey = () => ['revokeToken'] as const;
+
+export const getRevokeTokenMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeToken>>, TError,RevokeTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeToken>>, TError,RevokeTokenMutationVariables, TContext> => {
+
+const mutationKey = getRevokeTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeToken>>, RevokeTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  revokeToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeTokenMutationResult = NonNullable<Awaited<ReturnType<typeof revokeToken>>>
+    export type RevokeTokenMutationBody = RefreshTokenRequest
+    export type RevokeTokenMutationError = ErrorType<unknown>
+    export type RevokeTokenMutationVariables = {data: RefreshTokenRequest}
+
+    export const useRevokeToken = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeToken>>, TError,RevokeTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeToken>>,
+        TError,
+        RevokeTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeTokenMutationOptions(options), queryClient);
+    }
+
+export const getUpgradeGuestUrl = () => {
+
+
+
+
+  return `/api/account/guest/upgrade`
+}
+
+export const upgradeGuest = async (guestUpgradeRequest: GuestUpgradeRequest, options?: Parameters<typeof todoFetch>[1]): Promise<TokenResponse> => {
+
+  return todoFetch<TokenResponse>(getUpgradeGuestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(guestUpgradeRequest)
+  }
+);}
+
+
+
+
+
+export const getUpgradeGuestMutationKey = () => ['upgradeGuest'] as const;
+
+export const getUpgradeGuestMutationOptions = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upgradeGuest>>, TError,UpgradeGuestMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upgradeGuest>>, TError,UpgradeGuestMutationVariables, TContext> => {
+
+const mutationKey = getUpgradeGuestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upgradeGuest>>, UpgradeGuestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  upgradeGuest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpgradeGuestMutationResult = NonNullable<Awaited<ReturnType<typeof upgradeGuest>>>
+    export type UpgradeGuestMutationBody = GuestUpgradeRequest
+    export type UpgradeGuestMutationError = ErrorType<HttpValidationProblemDetails | ProblemDetails>
+    export type UpgradeGuestMutationVariables = {data: GuestUpgradeRequest}
+
+    export const useUpgradeGuest = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upgradeGuest>>, TError,UpgradeGuestMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof upgradeGuest>>,
+        TError,
+        UpgradeGuestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpgradeGuestMutationOptions(options), queryClient);
+    }
+
+export const getLinkExternalTokenUrl = () => {
+
+
+
+
+  return `/api/account/external-token/link`
+}
+
+export const linkExternalToken = async (externalTokenRequest: ExternalTokenRequest, options?: Parameters<typeof todoFetch>[1]): Promise<TokenResponse> => {
+
+  return todoFetch<TokenResponse>(getLinkExternalTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(externalTokenRequest)
+  }
+);}
+
+
+
+
+
+export const getLinkExternalTokenMutationKey = () => ['linkExternalToken'] as const;
+
+export const getLinkExternalTokenMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkExternalToken>>, TError,LinkExternalTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkExternalToken>>, TError,LinkExternalTokenMutationVariables, TContext> => {
+
+const mutationKey = getLinkExternalTokenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkExternalToken>>, LinkExternalTokenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  linkExternalToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkExternalTokenMutationResult = NonNullable<Awaited<ReturnType<typeof linkExternalToken>>>
+    export type LinkExternalTokenMutationBody = ExternalTokenRequest
+    export type LinkExternalTokenMutationError = ErrorType<ProblemDetails>
+    export type LinkExternalTokenMutationVariables = {data: ExternalTokenRequest}
+
+    export const useLinkExternalToken = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkExternalToken>>, TError,LinkExternalTokenMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof linkExternalToken>>,
+        TError,
+        LinkExternalTokenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkExternalTokenMutationOptions(options), queryClient);
     }
 
 export const getCookieLoginUrl = () => {
@@ -783,6 +1103,74 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
 
 
 
+
+export const getChangeDisplayNameUrl = () => {
+
+
+
+
+  return `/api/account/me/display-name`
+}
+
+export const changeDisplayName = async (changeDisplayNameRequest: ChangeDisplayNameRequest, options?: Parameters<typeof todoFetch>[1]): Promise<UserDto> => {
+
+  return todoFetch<UserDto>(getChangeDisplayNameUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(changeDisplayNameRequest)
+  }
+);}
+
+
+
+
+
+export const getChangeDisplayNameMutationKey = () => ['changeDisplayName'] as const;
+
+export const getChangeDisplayNameMutationOptions = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeDisplayName>>, TError,ChangeDisplayNameMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changeDisplayName>>, TError,ChangeDisplayNameMutationVariables, TContext> => {
+
+const mutationKey = getChangeDisplayNameMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeDisplayName>>, ChangeDisplayNameMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  changeDisplayName(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangeDisplayNameMutationResult = NonNullable<Awaited<ReturnType<typeof changeDisplayName>>>
+    export type ChangeDisplayNameMutationBody = ChangeDisplayNameRequest
+    export type ChangeDisplayNameMutationError = ErrorType<HttpValidationProblemDetails | ProblemDetails>
+    export type ChangeDisplayNameMutationVariables = {data: ChangeDisplayNameRequest}
+
+    export const useChangeDisplayName = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeDisplayName>>, TError,ChangeDisplayNameMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof changeDisplayName>>,
+        TError,
+        ChangeDisplayNameMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChangeDisplayNameMutationOptions(options), queryClient);
+    }
 
 export const getConfirmEmailUrl = () => {
 
@@ -1582,6 +1970,142 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getRegenerateRecoveryCodesMutationOptions(options), queryClient);
+    }
+
+export const getGuestLoginUrl = () => {
+
+
+
+
+  return `/api/account/guest`
+}
+
+export const guestLogin = async (guestLoginRequest: GuestLoginRequest, options?: Parameters<typeof todoFetch>[1]): Promise<TokenResponse> => {
+
+  return todoFetch<TokenResponse>(getGuestLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(guestLoginRequest)
+  }
+);}
+
+
+
+
+
+export const getGuestLoginMutationKey = () => ['guestLogin'] as const;
+
+export const getGuestLoginMutationOptions = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof guestLogin>>, TError,GuestLoginMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof guestLogin>>, TError,GuestLoginMutationVariables, TContext> => {
+
+const mutationKey = getGuestLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof guestLogin>>, GuestLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  guestLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GuestLoginMutationResult = NonNullable<Awaited<ReturnType<typeof guestLogin>>>
+    export type GuestLoginMutationBody = GuestLoginRequest
+    export type GuestLoginMutationError = ErrorType<HttpValidationProblemDetails | ProblemDetails>
+    export type GuestLoginMutationVariables = {data: GuestLoginRequest}
+
+    export const useGuestLogin = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof guestLogin>>, TError,GuestLoginMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof guestLogin>>,
+        TError,
+        GuestLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGuestLoginMutationOptions(options), queryClient);
+    }
+
+export const getExternalTokenLoginUrl = () => {
+
+
+
+
+  return `/api/account/external-token`
+}
+
+export const externalTokenLogin = async (externalTokenRequest: ExternalTokenRequest, options?: Parameters<typeof todoFetch>[1]): Promise<TokenResponse> => {
+
+  return todoFetch<TokenResponse>(getExternalTokenLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(externalTokenRequest)
+  }
+);}
+
+
+
+
+
+export const getExternalTokenLoginMutationKey = () => ['externalTokenLogin'] as const;
+
+export const getExternalTokenLoginMutationOptions = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof externalTokenLogin>>, TError,ExternalTokenLoginMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof externalTokenLogin>>, TError,ExternalTokenLoginMutationVariables, TContext> => {
+
+const mutationKey = getExternalTokenLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof externalTokenLogin>>, ExternalTokenLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  externalTokenLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExternalTokenLoginMutationResult = NonNullable<Awaited<ReturnType<typeof externalTokenLogin>>>
+    export type ExternalTokenLoginMutationBody = ExternalTokenRequest
+    export type ExternalTokenLoginMutationError = ErrorType<HttpValidationProblemDetails | ProblemDetails>
+    export type ExternalTokenLoginMutationVariables = {data: ExternalTokenRequest}
+
+    export const useExternalTokenLogin = <TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof externalTokenLogin>>, TError,ExternalTokenLoginMutationVariables, TContext>, request?: SecondParameter<typeof todoFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof externalTokenLogin>>,
+        TError,
+        ExternalTokenLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExternalTokenLoginMutationOptions(options), queryClient);
     }
 
 export const getGetTodoItemsUrl = (params?: GetTodoItemsParams,) => {

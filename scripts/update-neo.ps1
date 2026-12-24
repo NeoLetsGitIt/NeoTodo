@@ -60,7 +60,8 @@ Write-Utf8 'Directory.Packages.props' ($props -replace '<NeoVersion>[^<]+</NeoVe
 # 3) npm 별칭 버전:  "@neo/client": "npm:@owner/client@^1.2.0"
 #    로컬 배포본:      "@neo/client": "file:D:/Neo.net/artifacts/npm/owner-client-1.2.0.tgz" → 같은 폴더의 새 버전 파일
 $escapedOwner = [regex]::Escape($owner)
-$localTarball = "(""file:[^""]*?/$escapedOwner-[a-z0-9-]+?-)$([regex]::Escape($current))(\.tgz"")"
+#    (지금 버전이 아니어도 바꾼다 — 예전 스크립트가 버전만 올리고 경로를 남긴 저장소)
+$localTarball = "(""file:[^""]*?/$escapedOwner-[a-z0-9-]+?-)\d+\.\d+\.\d+[^""/]*?(\.tgz"")"
 $missingTarballs = [Collections.Generic.List[string]]::new()
 Get-ChildItem clients -Recurse -Filter package.json |
     Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' } |

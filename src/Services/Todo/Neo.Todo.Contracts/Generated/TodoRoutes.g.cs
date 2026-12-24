@@ -4,8 +4,6 @@
 // </auto-generated>
 #nullable enable
 
-using System.Globalization;
-
 namespace Neo.Todo.Contracts;
 
 /// <summary>Todo API 경로 (서버 엔드포인트 · 클라이언트 호출 공용).</summary>
@@ -16,10 +14,10 @@ public static class TodoRoutes
     public const string TodoLists = "api/todo/lists";
 
     public static string TodoList(int listId)
-        => string.Create(CultureInfo.InvariantCulture, $"api/todo/lists/{listId}");
+        => FormattableString.Invariant($"api/todo/lists/{listId}");
 
     public const string TodoItems = "api/todo/items";
 
     public static string TodoItem(int itemId)
-        => string.Create(CultureInfo.InvariantCulture, $"api/todo/items/{itemId}");
+        => FormattableString.Invariant($"api/todo/items/{itemId}");
 }
