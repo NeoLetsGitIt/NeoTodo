@@ -1,6 +1,6 @@
 import { ifMatch } from "@neo/client";
 import { useNeoI18n, useServerErrors } from "@neo/react";
-import { Alert, Loading, Select, TextInput } from "@neo/react/web";
+import { Alert, Loading, Pager, Select, TextInput } from "@neo/react/web";
 import {
   createTodoItem,
   createTodoList,
@@ -10,35 +10,64 @@ import {
   TodoPriority,
   updateTodoItem,
   useGetTodoItems,
+  useGetTodoList,
   useGetTodoLists,
 } from "@neo/todo-api";
 import { Button } from "@neo/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { keepPreviousData, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { isTodoQuery, priorities, today } from "../todo";
 
 type Filter = "all" | "open" | "done";
+/** 한 쪽에 보이는 수. 넘으면 쪽을 나눈다 */
+const PAGE_SIZE = 100;
 const doneParam: Record<Filter, boolean | undefined> = { all: undefined, open: false, done: true };
+
+/** 지우거나 완료해서 쪽 수가 줄었으면 마지막 쪽으로 옮긴다 */
+function useLastPage(page: number, totalPages: number | undefined, go: (page: number) => void) {
+  const last = totalPages === undefined ? page : Math.max(1, totalPages);
+  useEffect(() => {
+    if (page > last) go(last);
+  });
+}
 
 export function TodoPage() {
   const { t } = useNeoI18n();
   const params = useParams();
-  const lists = useGetTodoLists({ size: 100 });
+  const listId = params.listId ? Number(params.listId) : undefined;
+  const [page, setPage] = useState(1);
+  const lists = useGetTodoLists(
+    { page, size: PAGE_SIZE },
+    // 쪽을 넘기는 동안 화면(입력하던 할일)이 사라지지 않게 앞쪽을 그대로 둔다
+    { query: { placeholderData: keepPreviousData } },
+  );
+  useLastPage(page, lists.data?.totalPages, setPage);
+  const onPage = lists.data?.items.find((l) => l.listId === listId);
+  // 지금 쪽에 없는 목록은 따로 읽는다
+  const other = useGetTodoList(listId ?? 0, {
+    query: { enabled: !!lists.data && listId !== undefined && !onPage, retry: false },
+  });
 
   if (lists.isPending) return <Loading>{t("app.common.loading")}</Loading>;
   if (lists.isError) return <Alert message={t("app.common.api_error")} />;
 
   const all = lists.data.items;
-  const listId = params.listId ? Number(params.listId) : undefined;
-  const current = all.find((l) => l.listId === listId);
+  if (!onPage && other.isLoading) return <Loading>{t("app.common.loading")}</Loading>;
+  const current = onPage ?? (listId !== undefined && !other.isError ? other.data : undefined);
   // 주소에 목록이 없거나 지워진 목록이면 첫 목록으로
   const first = all[0];
   if (!current && first) return <Navigate to={`/lists/${first.listId}`} replace />;
 
   return (
     <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
-      <ListsPanel lists={all} currentId={current?.listId} />
+      <ListsPanel
+        lists={all}
+        currentId={current?.listId}
+        page={page}
+        totalPages={lists.data.totalPages}
+        onPageChange={setPage}
+      />
       {current ? (
         <ItemsPanel list={current} />
       ) : (
@@ -48,7 +77,19 @@ export function TodoPage() {
   );
 }
 
-function ListsPanel({ lists, currentId }: { lists: TodoListDto[]; currentId?: number }) {
+function ListsPanel({
+  lists,
+  currentId,
+  page,
+  totalPages,
+  onPageChange,
+}: {
+  lists: TodoListDto[];
+  currentId?: number;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+}) {
   const { t } = useNeoI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -79,6 +120,7 @@ function ListsPanel({ lists, currentId }: { lists: TodoListDto[]; currentId?: nu
           </Link>
         ))}
       </nav>
+      <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} window={3} />
       <form
         className="space-y-2"
         onSubmit={(e) => {
@@ -112,7 +154,19 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
   const [search, setSearch] = useSearchParams();
   const filter = (search.get("filter") as Filter | null) ?? "all";
   // 생성 목록 API 의 거르기 (<List filter="list_id:exists,is_done">) — GET /api/todo/items?listId=&isDone=
-  const items = useGetTodoItems({ listId: list.listId, isDone: doneParam[filter], size: 100 });
+  const page = Math.max(1, Math.trunc(Number(search.get("page"))) || 1);
+  const items = useGetTodoItems({
+    listId: list.listId,
+    isDone: doneParam[filter],
+    page,
+    size: PAGE_SIZE,
+  });
+  const go = (f: Filter, p: number, replace = false) =>
+    setSearch(
+      { ...(f !== "all" && { filter: f }), ...(p > 1 && { page: String(p) }) },
+      { replace },
+    );
+  useLastPage(page, items.data?.totalPages, (p) => go(filter, p, true));
 
   const [title, setTitle] = useState("");
   const [due, setDue] = useState("");
@@ -229,11 +283,7 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
 
       <div className="flex gap-1">
         {(["all", "open", "done"] as const).map((f) => (
-          <Button
-            key={f}
-            variant={f === filter ? "secondary" : "ghost"}
-            onClick={() => setSearch(f === "all" ? {} : { filter: f })}
-          >
+          <Button key={f} variant={f === filter ? "secondary" : "ghost"} onClick={() => go(f, 1)}>
             {t(`app.todo.filter.${f}`)}
           </Button>
         ))}
@@ -281,6 +331,9 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
             <li className="px-4 py-6 text-center text-sm text-muted">{t("app.todo.empty")}</li>
           )}
         </ul>
+      )}
+      {items.data && (
+        <Pager page={page} totalPages={items.data.totalPages} onPageChange={(p) => go(filter, p)} />
       )}
     </section>
   );
