@@ -45,6 +45,10 @@ dotnet run --project src/Services/Orders/Neo.Orders.Web
 
 서비스의 기본 DB 설정(`appsettings.json`)은 SQLite 메모리 DB 입니다. 그래서 처음에는 docker 없이도 실행됩니다. SQL Server, PostgreSQL, MySQL, MariaDB 로 바꾸는 예시는 같은 파일의 주석에 있습니다.
 
+## 화면 테마
+
+화면 테마는 `src/Services/Todo/Neo.Todo.Web/appsettings.json` 의 `Neo:Theme:Name` 에서 고른다: `gallery`(기본) · `play` · `studio` · `day` · `night`. 저장하고 새로 고침하면 바뀐다 (다시 빌드하지 않는다).
+
 ## 프레임워크 버전 올리기
 
 ```powershell

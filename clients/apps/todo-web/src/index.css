@@ -3,8 +3,3 @@
 /* 공용 UI 패키지의 클래스도 Tailwind 가 스캔하도록 합니다. */
 @source "../../../node_modules/@neo/ui/dist";
 @source "../../../node_modules/@neo/react/dist";
-
-body {
-  background: var(--neo-color-background);
-  color: var(--neo-color-text);
-}

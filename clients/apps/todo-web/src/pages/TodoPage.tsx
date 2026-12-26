@@ -73,7 +73,7 @@ function ListsPanel({ lists, currentId }: { lists: TodoListDto[]; currentId?: nu
           <Link
             key={l.listId}
             to={`/lists/${l.listId}`}
-            className={`rounded-neo px-3 py-2 text-sm ${l.listId === currentId ? "bg-primary text-white" : "hover:bg-canvas"}`}
+            className={`rounded-neo px-3 py-2 text-sm ${l.listId === currentId ? "bg-primary text-on-primary" : "hover:bg-sunken"}`}
           >
             {l.name}
           </Link>
@@ -262,7 +262,7 @@ function ItemsPanel({ list }: { list: TodoListDto }) {
                   {item.title}
                 </Link>
                 {item.priority === TodoPriority.High && !item.isDone && (
-                  <span className="rounded-neo bg-danger px-2 py-0.5 text-xs text-white">
+                  <span className="rounded-neo bg-danger px-2 py-0.5 text-xs text-on-danger">
                     {t(`app.todo.priority.${TodoPriority.High}`)}
                   </span>
                 )}
