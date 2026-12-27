@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@neo/client": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-client-0.1.0-local.10.tgz",
-    "@neo/i18n": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-i18n-0.1.0-local.10.tgz"
+    "@neo/client": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-client-0.1.0-local.12.tgz",
+    "@neo/i18n": "file:D:/Dev/GitHub/NeoLetsGitIt/Neo.net/artifacts/npm/neoletsgitit-i18n-0.1.0-local.12.tgz"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.90.0"
